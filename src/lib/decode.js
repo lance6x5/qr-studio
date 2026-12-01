@@ -16,7 +16,10 @@ const jsQR = typeof jsQRModule === 'function' ? jsQRModule : jsQRModule.default;
  * @returns {{text: string, bytes: number[], version: number}|null}
  */
 export function decodeRgba(rgba, width, height, { invert = 'attemptBoth' } = {}) {
-  const res = jsQR(rgba, width, height, { inversionAttempts: invert });
+  // jsQR 1.4 crashes on 'onlyInvert' (it never builds the inverted image), so
+  // use 'invertFirst', which tries the inverted image first and then the normal one.
+  const mode = invert === 'onlyInvert' ? 'invertFirst' : invert;
+  const res = jsQR(rgba, width, height, { inversionAttempts: mode });
   if (!res) return null;
   return { text: res.data, bytes: Array.from(res.binaryData || []), version: res.version };
 }

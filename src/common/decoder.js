@@ -39,15 +39,22 @@ function getWorker() {
  * @returns {Promise<{text: string, bytes: number[], version: number}|null>}
  */
 export function decodeImageData(img, invert = 'attemptBoth') {
+  const local = () => {
+    try {
+      return decodeRgba(img.data, img.width, img.height, { invert });
+    } catch {
+      return null;
+    }
+  };
   const w = getWorker();
-  if (!w) return Promise.resolve(decodeRgba(img.data, img.width, img.height, { invert }));
+  if (!w) return Promise.resolve(local());
   const id = ++seq;
   // Copy so the caller's ImageData stays usable; transfer the copy.
   const buffer = img.data.slice().buffer;
   return new Promise((resolve, reject) => {
     pending.set(id, { resolve, reject });
     w.postMessage({ id, width: img.width, height: img.height, buffer, invert }, [buffer]);
-  }).catch(() => decodeRgba(img.data, img.width, img.height, { invert }));
+  }).catch(local);
 }
 
 let detectorPromise = null;
