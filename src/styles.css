@@ -949,7 +949,8 @@ legend {
   position: fixed;
   left: 50%;
   bottom: 20px;
-  transform: translate(-50%, 140%);
+  transform: translate(-50%, calc(100% + 40px));
+  opacity: 0;
   max-width: calc(100vw - 32px);
   background: var(--text);
   color: var(--bg);
@@ -957,12 +958,13 @@ legend {
   border-radius: 10px;
   box-shadow: var(--shadow);
   font-weight: 600;
-  transition: transform 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s;
   z-index: 50;
   pointer-events: none;
 }
 .toast.show {
   transform: translate(-50%, 0);
+  opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
   .toast {
