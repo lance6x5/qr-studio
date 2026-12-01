@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { contrastRatio, checkColors, normalizeHex, luminance } from '../src/lib/contrast.js';
-import { buildShapes, toSvg, shapesToPath, primPath, normalizeStyle, effectiveEcc, pixelGrid, inFinder, isSafeLogoDataUrl } from '../src/lib/render.js';
+import { alignmentCenters, buildShapes, toSvg, shapesToPath, primPath, normalizeStyle, effectiveEcc, pixelGrid, inFinder, isSafeLogoDataUrl } from '../src/lib/render.js';
 import { parseCsv, parseCsvRecords, detectDelimiter, toCsv, csvCell } from '../src/lib/csv.js';
 import { crc32, createZip, readStoredZip, safeFileName } from '../src/lib/zip.js';
 import { csvToJobs, normalizeType, SAMPLE_CSV, MAX_ROWS, recordsToJobs } from '../src/lib/batch.js';
@@ -48,6 +48,22 @@ describe('renderer', () => {
     // 21*21 modules minus 3 finder blocks of 49
     expect(circles.length).toBe(21 * 21 - 3 * 49);
     expect(s.prims.filter((p) => p.t === 'rect').length).toBe(9);
+  });
+
+  it('knows the alignment pattern positions', () => {
+    expect(alignmentCenters(21)).toEqual([]);
+    expect(alignmentCenters(25)).toEqual([[18, 18]]);
+    expect(alignmentCenters(45)).toEqual([[6, 22], [22, 6], [22, 22], [22, 38], [38, 22], [38, 38]]);
+    expect(alignmentCenters(145).length).toBe(6 * 6 - 3);
+    expect(alignmentCenters(177).length).toBe(7 * 7 - 3);
+  });
+
+  it('draws alignment patterns as solid shapes for dot styles', () => {
+    const m = fakeMatrix(25, () => true);
+    const s = buildShapes(m, { dots: 'dots', corners: 'square', quiet: 0 });
+    // 3 finders x 3 rects + 1 alignment x 3 rects; dots skip the 5x5 alignment area
+    expect(s.prims.filter((p) => p.t === 'rect').length).toBe(12);
+    expect(s.prims.filter((p) => p.t === 'circle').length).toBe(25 * 25 - 3 * 49 - 25);
   });
 
   it('square style merges horizontal runs', () => {

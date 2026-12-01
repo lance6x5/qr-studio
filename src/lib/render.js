@@ -78,6 +78,42 @@ export function logoBox(size, ratio) {
   return { x: start, y: start, w: side, h: side };
 }
 
+/**
+ * Centres of the 5x5 alignment patterns for a symbol of this size
+ * (ISO/IEC 18004 Annex E; same formula as the qrcode encoder).
+ * @returns {[number, number][]} [row, col] pairs
+ */
+export function alignmentCenters(size) {
+  const version = (size - 17) / 4;
+  if (!Number.isInteger(version) || version < 2) return [];
+  const count = Math.floor(version / 7) + 2;
+  const step = size === 145 ? 26 : Math.ceil((size - 13) / (2 * count - 2)) * 2;
+  const pos = [size - 7];
+  for (let i = 1; i < count - 1; i++) pos[i] = pos[i - 1] - step;
+  pos.push(6);
+  pos.reverse();
+  const out = [];
+  for (const r of pos) {
+    for (const c of pos) {
+      // Skip the three corners occupied by finder patterns.
+      if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+      out.push([r, c]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Alignment patterns are drawn as solid shapes in the corner style rather
+ * than as individual dots: decoders find them by their 1:1:1 run lengths,
+ * which gaps between dots would break at large sizes.
+ */
+function alignmentShapes(ox, oy, style) {
+  if (style === 'circle') return [circle(ox + 2.5, oy + 2.5, 2.5), circle(ox + 2.5, oy + 2.5, 1.5), circle(ox + 2.5, oy + 2.5, 0.5)];
+  const r = style === 'rounded' ? [1.2, 0.6, 0.2] : [0, 0, 0];
+  return [rect(ox, oy, 5, 5, r[0]), rect(ox + 1, oy + 1, 3, 3, r[1]), rect(ox + 2, oy + 2, 1, 1, r[2])];
+}
+
 function finderShapes(ox, oy, style) {
   if (style === 'circle') {
     return [circle(ox + 3.5, oy + 3.5, 3.5), circle(ox + 3.5, oy + 3.5, 2.5), circle(ox + 3.5, oy + 3.5, 1.5)];
@@ -103,10 +139,15 @@ export function buildShapes(matrix, style = {}, { logoRatio = 0 } = {}) {
   const corners = CORNER_STYLES.includes(style.corners) ? style.corners : 'square';
   const box = logoBox(size, logoRatio);
   const covered = (r, c) => box && c + 1 > box.x && c < box.x + box.w && r + 1 > box.y && r < box.y + box.h;
-  const on = (r, c) => matrix.isDark(r, c) && !inFinder(size, r, c) && !covered(r, c);
+  // Alignment patterns that a logo would cover are left to error correction.
+  const aligns = alignmentCenters(size).filter(([r, c]) => !(box && c + 3 > box.x && c - 2 < box.x + box.w && r + 3 > box.y && r - 2 < box.y + box.h));
+  const inAlign = (r, c) => aligns.some(([ar, ac]) => Math.abs(r - ar) <= 2 && Math.abs(c - ac) <= 2);
+  const solid = dots !== 'square'; // square dots already form solid runs
+  const on = (r, c) => matrix.isDark(r, c) && !inFinder(size, r, c) && !covered(r, c) && !(solid && inAlign(r, c));
   const prims = [];
 
   for (const [fr, fc] of [[0, 0], [0, size - 7], [size - 7, 0]]) prims.push(...finderShapes(q + fc, q + fr, corners));
+  if (solid) for (const [ar, ac] of aligns) prims.push(...alignmentShapes(q + ac - 2, q + ar - 2, corners === 'circle' ? 'circle' : corners));
 
   for (let r = 0; r < size; r++) {
     if (dots === 'square') {

@@ -8,8 +8,8 @@ QRaft's own code, logo, icons, page text and Open Graph images are original work
 | Package | Use | License | Copyright |
 | --- | --- | --- | --- |
 | [qrcode](https://github.com/soldair/node-qrcode) (node-qrcode) | QR encoder: turns text into the module matrix (QRaft draws the styles itself) | MIT | Copyright (c) 2012 Ryan Day |
-| [dijkstrajs](https://github.com/tcort/dijkstrajs) | Used by qrcode to choose the smallest segment encoding | MIT | Copyright (c) 2008 Wyatt Baldwin and contributors |
-| [jsQR](https://github.com/cozmo/jsQR) | QR decoder: verify-before-download, image scanning and the camera fallback | Apache-2.0 | Copyright 2017 Cosmo Wolfe and contributors |
+| [dijkstrajs](https://github.com/tcort/dijkstrajs) | Used by qrcode to choose the smallest segment encoding | MIT | Copyright (C) 2008 Wyatt Baldwin; maintained by Thomas Cort |
+| [jsQR](https://github.com/cozmo/jsQR) | QR decoder: verify-before-download, image scanning and the camera fallback | Apache-2.0 | Cosmo Wolfe (cozmo) and contributors |
 | [Workbox](https://github.com/GoogleChrome/workbox) (via vite-plugin-pwa) | Service worker for offline use | MIT | Copyright 2018 Google LLC |
 
 The exact license texts of the bundled packages, read from the installed packages at build time, are published with

@@ -74,14 +74,27 @@ describe('round trip: every QR type', () => {
 
 describe('round trip: styles', () => {
   const text = 'https://lance6x5.github.io/qr-studio/';
+  // Small (6 px) and large (24 px per module) renders: at large sizes the gaps
+  // between dots are real pixels, which is what the browser downloads.
   for (const dots of DOT_STYLES) {
     for (const corners of CORNER_STYLES) {
-      it(`dots=${dots} corners=${corners}`, () => {
-        const { decoded } = roundTrip(text, { dots, corners });
-        expect(decoded?.text).toBe(text);
-      });
+      for (const ppm of [6, 24]) {
+        it(`dots=${dots} corners=${corners} at ${ppm} px/module`, () => {
+          const { decoded } = roundTrip(text, { dots, corners }, BLACK_ON_WHITE, { ppm });
+          expect(decoded?.text).toBe(text);
+        });
+      }
     }
   }
+
+  it('larger versions with several alignment patterns decode in every dot style', () => {
+    const long = `https://example.com/${'abcdefghij'.repeat(12)}`;
+    for (const dots of DOT_STYLES) {
+      const { decoded, m } = roundTrip(long, { dots, corners: 'rounded' }, BLACK_ON_WHITE, { ppm: 16 });
+      expect(m.version).toBeGreaterThanOrEqual(7);
+      expect(decoded?.text).toBe(long);
+    }
+  });
 
   it('brand colours with good contrast decode', () => {
     const { decoded } = roundTrip(text, { dots: 'fluid', corners: 'rounded' }, { fg: '#0b6157', bg: '#fdf6e3' });
@@ -89,8 +102,8 @@ describe('round trip: styles', () => {
   });
 
   it('a centre logo decodes thanks to error correction H', () => {
-    for (const ratio of [0.15, 0.22, 0.3]) {
-      const { decoded, m } = roundTrip(text, { dots: 'square' }, BLACK_ON_WHITE, { logoRatio: ratio, ppm: 6 });
+    for (const [ratio, dots] of [[0.15, 'square'], [0.22, 'dots'], [0.3, 'square'], [0.3, 'rounded']]) {
+      const { decoded, m } = roundTrip(text, { dots, corners: 'circle' }, BLACK_ON_WHITE, { logoRatio: ratio, ppm: 20 });
       expect(m.ecc).toBe('H');
       expect(decoded?.text).toBe(text);
     }
