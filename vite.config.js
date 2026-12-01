@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import { renderPage, sitemapXml } from './src/site/render.js';
 import { SUB_PAGES, SITE, GENERATORS } from './src/site/pages.js';
-import { csp, COUNTER_ORIGIN } from './src/site/csp.js';
+import { csp } from './src/site/csp.js';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8'));
@@ -128,9 +128,10 @@ export default defineConfig({
         navigateFallback: null,
         cleanupOutdatedCaches: true,
         // Never cache or serve the anonymous visit counter from the cache.
+        // (A RegExp, because workbox copies the pattern into sw.js and a closure variable would not exist there.)
         runtimeCaching: [
           {
-            urlPattern: ({ url }) => url.origin === COUNTER_ORIGIN,
+            urlPattern: /^https:\/\/abacus\.jasoncameron\.dev\//,
             handler: 'NetworkOnly'
           }
         ]

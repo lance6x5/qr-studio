@@ -63,7 +63,7 @@ for (const f of readdirSync(assets)) {
 // Offline: every page is precached; the counter is never cached.
 const sw = readFileSync(join(dist, 'sw.js'), 'utf8');
 for (const p of pages) if (!sw.includes(`"${p}"`) && !sw.includes(`'${p}'`) && !sw.includes(p)) fail(`sw.js does not precache ${p}`);
-if (!sw.includes('abacus.jasoncameron.dev')) fail('sw.js has no NetworkOnly rule for the visit counter');
+if (!/abacus(\\)?\.jasoncameron(\\)?\.dev/.test(sw) || !/NetworkOnly/.test(sw)) fail('sw.js has no NetworkOnly rule for the visit counter');
 if (/og\/[a-z-]+\.png/.test(sw)) fail('sw.js precaches Open Graph images');
 const workerFiles = readdirSync(assets).filter((f) => /decode\.worker/.test(f));
 if (!workerFiles.length) fail('the decode worker was not emitted');
