@@ -1,0 +1,24 @@
+{
+  "name": "qr-studio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "QRaft: free static QR codes that never expire, plus a safe scanner. Generated, verified and scanned in your browser.",
+  "author": "Silverlight DevTech",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/check-dist.mjs",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "jsqr": "^1.4.0",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "vite-plugin-pwa": "^1.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in QRaft isn't working as expected.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting! Please do NOT paste Wi-Fi passwords, contact details or other private QR contents. Describe the kind of code instead (e.g. "Wi-Fi, WPA, 20-character password with a semicolon").
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      description: Which page were you on? (e.g. wifi-qr-code-generator, scan-qr-code)
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the problem.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Choose ... style / enter ... (no private data, please)
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the app footer, e.g. 1.0.0.
+  - type: input
+    id: environment
+    attributes:
+      label: Browser / OS
+  - type: textarea
+    id: notes
+    attributes:
+      label: Screenshots / notes
