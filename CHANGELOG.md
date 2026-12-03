@@ -6,6 +6,12 @@ All notable changes to QRaft are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-02
+
+### Security
+
+- Closed GHSA-g3hv-75wg-m249 in the development-only `minimatch` dependency (vulnerable >=7.0.0 <11.0.1), which arrives through `vite-plugin-pwa` → `workbox-build` → `glob`. An npm `overrides` entry moves `workbox-build`'s `glob` from 11.1.0 to 14.0.7, which depends on the patched `minimatch` 11 line (11.0.10). This also clears the `glob` advisory GHSA-3g3m-2fjr-6pw4 (vulnerable 9.0.0–13.0.6). Forcing `minimatch` 11 under `glob` 11 was tried and rejected because it silently emptied the service worker precache. Build and test tooling only; nothing in the shipped app changes, and `npm audit` now reports 0 vulnerabilities.
+
 ## [1.0.0] - 2026-11-27
 
 ### Added
@@ -29,5 +35,6 @@ All notable changes to QRaft are documented here. The format is based on
 - Tests (Vitest) for payload builders, scanned-content parsing, punycode and link safety, contrast, renderer and SVG output, encode → render → decode round trips for every type and style, CSV, ZIP, batch jobs, storage, feedback URLs, visit counter and every static page; post-build checks in `scripts/check-dist.mjs`.
 - GitHub Pages deployment via GitHub Actions.
 
-[Unreleased]: https://github.com/lance6x5/qr-studio/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/lance6x5/qr-studio/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/lance6x5/qr-studio/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/qr-studio/releases/tag/v1.0.0
