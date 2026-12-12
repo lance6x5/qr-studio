@@ -12,7 +12,7 @@ export const DOT_STYLES = ['square', 'rounded', 'dots', 'fluid'];
 export const CORNER_STYLES = ['square', 'rounded', 'circle'];
 
 export const DEFAULT_STYLE = Object.freeze({
-  fg: '#111827',
+  fg: '#1f1c18',
   bg: '#ffffff',
   dots: 'square',
   corners: 'square',

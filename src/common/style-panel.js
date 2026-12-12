@@ -7,6 +7,7 @@
 import { DEFAULT_STYLE, normalizeStyle, isSafeLogoDataUrl } from '../lib/render.js';
 import { checkColors, normalizeHex } from '../lib/contrast.js';
 import { loadStyle, saveStyle } from '../lib/storage.js';
+import { INKS, inkFor } from '../lib/inks.js';
 import { loadImage, readAsDataUrl, toast, h } from './ui.js';
 
 const $ = (id) => document.getElementById(id);
@@ -25,8 +26,20 @@ export function initStylePanel({ onChange }) {
     dots: $('s-dots'), corners: $('s-corners'), quiet: $('s-quiet'), quietOut: $('s-quiet-out'),
     ecc: $('s-ecc'), size: $('s-size'), print: $('s-print'),
     logo: $('s-logo'), logoRemove: $('s-logo-remove'), logoName: $('s-logo-name'),
-    logoSize: $('s-logo-size'), logoSizeOut: $('s-logo-size-out'), warnings: $('color-warnings')
+    logoSize: $('s-logo-size'), logoSizeOut: $('s-logo-size-out'), warnings: $('color-warnings'),
+    logoPanel: $('logo-panel'), cans: [...document.querySelectorAll('.ink-can[data-ink]')]
   };
+
+  // The ink shelf: one tap sets a ready-mixed ink and paper pair.
+  for (const can of els.cans) {
+    can.addEventListener('click', () => {
+      const ink = INKS.find((i) => i.id === can.dataset.ink);
+      if (!ink) return;
+      style.fg = ink.fg;
+      style.bg = ink.bg;
+      commit();
+    });
+  }
 
   function paint() {
     els.fg.value = style.fg;
@@ -49,6 +62,9 @@ export function initStylePanel({ onChange }) {
     els.logoSize.disabled = !logo;
     els.logoRemove.hidden = !logo;
     els.logoName.textContent = logo ? `${logo.name} (error correction raised to H)` : '';
+    if (logo && els.logoPanel) els.logoPanel.open = true;
+    const ink = inkFor(style.fg, style.bg);
+    for (const can of els.cans) can.setAttribute('aria-pressed', String(can.dataset.ink === ink?.id));
     renderWarnings();
   }
 

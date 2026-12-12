@@ -123,7 +123,7 @@ export default defineConfig({
       },
       workbox: {
         // Every page and the app shell are precached, so QRaft works offline.
-        globPatterns: ['**/*.{html,js,css,svg,png,webmanifest,txt}'],
+        globPatterns: ['**/*.{html,js,css,svg,png,webmanifest,txt,woff2}'],
         globIgnores: ['og/**'],
         navigateFallback: null,
         cleanupOutdatedCaches: true,

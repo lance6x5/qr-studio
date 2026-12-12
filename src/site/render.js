@@ -89,6 +89,23 @@ function headTags(page, version) {
   return tags.join('\n    ');
 }
 
+/** The QRaft mark (finder eyes and a raft with a sail), inked in the theme's colours. */
+const BRAND_MARK = `<svg class="brand-mark" viewBox="0 0 64 64" width="36" height="36" aria-hidden="true" focusable="false">
+            <rect width="64" height="64" rx="10" class="bm-plate"/>
+            <g class="bm-eye" fill-rule="evenodd">
+              <path d="M15 10h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5zm1 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z"/>
+              <rect x="16.5" y="16.5" width="5" height="5" rx="1.2"/>
+              <path d="M41 10h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5zm1 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z"/>
+              <rect x="42.5" y="16.5" width="5" height="5" rx="1.2"/>
+              <path d="M15 36h8a5 5 0 0 1 5 5v8a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5v-8a5 5 0 0 1 5-5zm1 4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2z"/>
+              <rect x="16.5" y="42.5" width="5" height="5" rx="1.2"/>
+              <rect x="44" y="33" width="2" height="15"/>
+              <path d="M35 49 H57 L54.5 54 H37.5 Z"/>
+            </g>
+            <path d="M46 33 L56 47 H46 Z" class="bm-sail"/>
+            <path d="M44 37 V47 H37 Z" class="bm-jib"/>
+          </svg>`;
+
 function header(page, version) {
   const current = page.kind === 'generator' || page.kind === 'home' ? 'create' : page.slug;
   const link = (key, href, label) => `<li><a href="${href}"${key === current ? ' aria-current="page"' : ''}>${esc(label)}</a></li>`;
@@ -97,7 +114,8 @@ function header(page, version) {
     <header class="site-header">
       <div class="header-bar">
         <a class="brand" href="${B}"${page.kind === 'home' ? ' aria-current="page"' : ''}>
-          <img src="${B}logo.svg" alt="QRaft" width="150" height="40" />
+          ${BRAND_MARK}
+          <span class="wordmark">QR<span>aft</span></span>
           <span class="visually-hidden"> home</span>
         </a>
         <nav class="main-nav" aria-label="Main">
@@ -144,10 +162,10 @@ function tool(page) {
 /** Card list linking to pages by slug. */
 export function cards(slugs, headingLevel = 3) {
   const h = `h${headingLevel}`;
-  return `<ul class="card-grid">
+  return `<ul class="index-list">
           ${slugs
             .map((s) => pageBySlug(s))
-            .map((p) => `<li class="link-card"><a href="${pagePath(p.slug)}"><${h}>${esc(p.kind === 'generator' ? `${p.nav} QR code` : p.nav)}</${h}><span>${esc(p.card)}</span></a></li>`)
+            .map((p) => `<li class="index-item"><a href="${pagePath(p.slug)}"><${h}>${esc(p.kind === 'generator' ? `${p.nav} QR code` : p.nav)}</${h}><span>${esc(p.card)}</span></a></li>`)
             .join('\n          ')}
         </ul>`;
 }
@@ -169,7 +187,7 @@ function help(page) {
         <h2 id="more-heading">Scan and batch</h2>
         ${cards([SCAN.slug, BATCH.slug, PRIVACY.slug])}
       </section>
-      <section class="card prose" aria-labelledby="why">
+      <section class="panel prose why" aria-labelledby="why">
         <h2 id="why">Why QRaft?</h2>
         <ul class="why-list">
           <li><strong>Codes never expire.</strong> Your content goes straight into the code, with no redirect service that can be switched off or put behind a paywall.</li>
@@ -224,6 +242,7 @@ function footer(version) {
         <span aria-hidden="true">·</span>
         <a href="${SITE.homepage}">More apps</a>
       </p>
+      <p class="colophon">Set in Ultra and Courier Prime. Printed on your own device.</p>
     </footer>
     <div id="toast" class="toast" role="status" aria-live="polite"></div>`;
 }

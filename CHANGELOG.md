@@ -6,6 +6,25 @@ All notable changes to QRaft are documented here. The format is based on
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+### Changed
+
+- A new look: QRaft is now a letterpress print shop. Wood-type headings, typewriter-style labels, warm cotton paper with press-black ink and vermilion and cyan accents, and a press-room-at-night dark theme. The fonts are bundled with the app, so it still works offline and loads nothing from other sites.
+- Your code is shown as a proof on heavy paper, with crop marks, a registration mark and a colour bar. A "Scans" stamp appears once the code has been read back on your device, and the sheet dips under the press when you download ("Pull a print").
+- On phones the proof now sits right under the form, so you see the code while you type instead of scrolling past every style option first.
+- The style options are grouped: ink and paper colours, dots and corner eyes up front; quiet zone, error correction and sizes under "Size and sturdiness"; the centre logo in its own section.
+- Download buttons now say what each file is for (PNG for screens and documents, SVG for designers, Print SVG with its width in millimetres).
+- Clearer wording: "Ink (code colour)" and "Paper (background)", "Corner eyes", "Name this code", and a status line with its own mark for checking, verified, warning and failed.
+- The empty "My codes" list explains what saving does and links straight to making a code.
+- Icons and the app logo are recoloured to match (press black, cotton, vermilion sail, cyan jib), including the home-screen icons and link previews.
+
+### Added
+
+- Ink shelf: six ready-mixed ink and paper pairs (press black, vermilion, deep cyan, indigo, oxblood, sepia), each dark-on-light and checked to scan well, set with one tap. Custom colours still work as before.
+- "Try an example" on an empty proof fills in a working sample for that kind of code, so you can see the whole flow before typing anything.
+- "Copy image" copies the verified PNG to the clipboard, ready to paste into a document or message (shown only in browsers that support copying images).
+
 ## [1.0.1] - 2026-12-02
 
 ### Security
@@ -35,6 +54,7 @@ All notable changes to QRaft are documented here. The format is based on
 - Tests (Vitest) for payload builders, scanned-content parsing, punycode and link safety, contrast, renderer and SVG output, encode → render → decode round trips for every type and style, CSV, ZIP, batch jobs, storage, feedback URLs, visit counter and every static page; post-build checks in `scripts/check-dist.mjs`.
 - GitHub Pages deployment via GitHub Actions.
 
-[Unreleased]: https://github.com/lance6x5/qr-studio/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/lance6x5/qr-studio/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/lance6x5/qr-studio/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/lance6x5/qr-studio/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/lance6x5/qr-studio/releases/tag/v1.0.0

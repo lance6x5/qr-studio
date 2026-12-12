@@ -1,7 +1,7 @@
 {
   "name": "qr-studio",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "type": "module",
   "description": "QRaft: free static QR codes that never expire, plus a safe scanner. Generated, verified and scanned in your browser.",
   "author": "Silverlight DevTech",

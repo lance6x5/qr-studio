@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { contrastRatio, checkColors, normalizeHex, luminance } from '../src/lib/contrast.js';
-import { alignmentCenters, buildShapes, toSvg, shapesToPath, primPath, normalizeStyle, effectiveEcc, pixelGrid, inFinder, isSafeLogoDataUrl } from '../src/lib/render.js';
+import { INKS, inkFor } from '../src/lib/inks.js';
+import { alignmentCenters, buildShapes, toSvg, shapesToPath, primPath, normalizeStyle, effectiveEcc, pixelGrid, inFinder, isSafeLogoDataUrl, DEFAULT_STYLE } from '../src/lib/render.js';
 import { parseCsv, parseCsvRecords, detectDelimiter, toCsv, csvCell } from '../src/lib/csv.js';
 import { crc32, createZip, readStoredZip, safeFileName } from '../src/lib/zip.js';
 import { csvToJobs, normalizeType, SAMPLE_CSV, MAX_ROWS, recordsToJobs } from '../src/lib/batch.js';
@@ -117,7 +118,7 @@ describe('renderer', () => {
   });
 
   it('normalises styles and error correction', () => {
-    expect(normalizeStyle({ fg: 'nope', dots: 'stars', quiet: 99, size: 1, logoRatio: 0.9 })).toMatchObject({ fg: '#111827', dots: 'square', quiet: 10, size: 128, logoRatio: 0.3 });
+    expect(normalizeStyle({ fg: 'nope', dots: 'stars', quiet: 99, size: 1, logoRatio: 0.9 })).toMatchObject({ fg: '#1f1c18', dots: 'square', quiet: 10, size: 128, logoRatio: 0.3 });
     expect(effectiveEcc('L', true)).toBe('H');
     expect(effectiveEcc('Q', false)).toBe('Q');
     expect(pixelGrid(1024, 29)).toEqual({ ppm: 35, pixels: 1015 });
@@ -214,5 +215,28 @@ describe('feedback URLs', () => {
     expect(q.get('page')).toBeNull();
     expect(() => buildIssueUrl('nope')).toThrow();
     expect(trimEnvironment('x'.repeat(300)).length).toBe(160);
+  });
+});
+
+describe('ink shelf', () => {
+  it('every ready-mixed pair is dark ink on light paper that passes the colour check', () => {
+    expect(INKS.length).toBeGreaterThanOrEqual(4);
+    for (const ink of INKS) {
+      const res = checkColors(ink.fg, ink.bg);
+      expect(res.level, ink.name).toBe('ok');
+      expect(res.ratio).toBeGreaterThanOrEqual(6);
+      expect(normalizeHex(ink.fg)).toBe(ink.fg);
+      expect(normalizeHex(ink.bg)).toBe(ink.bg);
+    }
+    expect(new Set(INKS.map((i) => i.id)).size).toBe(INKS.length);
+  });
+
+  it('finds the shelf entry for a colour pair, case-insensitively', () => {
+    expect(inkFor('#1F1C18', '#FFFFFF')?.id).toBe('press-black');
+    expect(inkFor('#123456', '#ffffff')).toBeNull();
+  });
+
+  it('the default style uses the first ink on the shelf', () => {
+    expect(inkFor(DEFAULT_STYLE.fg, DEFAULT_STYLE.bg)?.id).toBe(INKS[0].id);
   });
 });

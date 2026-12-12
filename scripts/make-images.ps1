@@ -24,12 +24,12 @@ function RoundRect([float]$x, [float]$y, [float]$w, [float]$h, [float]$r) {
 }
 
 function BgBrush([float]$x, [float]$y, [float]$w, [float]$h) {
-  New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.RectangleF $x, $y, $w, $h), (C '#0f7d6f'), (C '#074840'), 45
+  New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.RectangleF $x, $y, $w, $h), (C '#1f1c18'), (C '#2a2621'), 45
 }
 
 # Foreground of the mark: three finder eyes, sails, mast and raft.
 function DrawGlyph($g) {
-  $white = New-Object System.Drawing.SolidBrush (C '#ffffff')
+  $white = New-Object System.Drawing.SolidBrush (C '#f3ede1')
   foreach ($o in @(@(10, 10), @(36, 10), @(10, 36))) {
     $ring = RoundRect $o[0] $o[1] 18 18 5
     $ring.AddPath((RoundRect ($o[0] + 4) ($o[1] + 4) 10 10 2), $false)
@@ -39,10 +39,10 @@ function DrawGlyph($g) {
   }
   $sail = New-Object System.Drawing.Drawing2D.GraphicsPath
   $sail.AddPolygon([System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 46, 33), (New-Object System.Drawing.PointF 56, 47), (New-Object System.Drawing.PointF 46, 47)))
-  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#ffb454')), $sail)
+  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#c8401f')), $sail)
   $jib = New-Object System.Drawing.Drawing2D.GraphicsPath
   $jib.AddPolygon([System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 44, 37), (New-Object System.Drawing.PointF 44, 47), (New-Object System.Drawing.PointF 37, 47)))
-  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#a8eadf')), $jib)
+  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#0093c9')), $jib)
   $g.FillRectangle($white, 44, 33, 2, 15)
   $raft = New-Object System.Drawing.Drawing2D.GraphicsPath
   $raft.AddPolygon([System.Drawing.PointF[]]@((New-Object System.Drawing.PointF 35, 49), (New-Object System.Drawing.PointF 57, 49), (New-Object System.Drawing.PointF 54.5, 54), (New-Object System.Drawing.PointF 37.5, 54)))
@@ -95,7 +95,7 @@ $pages = @(
 )
 foreach ($p in $pages) {
   $bmp, $g = NewCanvas 1200 630
-  $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Rectangle 0, 0, 1200, 630), (C '#0c1a19'), (C '#123b36'), 30
+  $bg = New-Object System.Drawing.Drawing2D.LinearGradientBrush (New-Object System.Drawing.Rectangle 0, 0, 1200, 630), (C '#1b1a18'), (C '#2c2722'), 30
   $g.FillRectangle($bg, 0, 0, 1200, 630)
   $state = $g.Save()
   $g.TranslateTransform(80, 84)
@@ -103,20 +103,20 @@ foreach ($p in $pages) {
   $g.FillPath((BgBrush 0 0 64 64), (RoundRect 0 0 64 64 14))
   DrawGlyph $g
   $g.Restore($state)
-  $white = New-Object System.Drawing.SolidBrush (C '#ffffff')
-  $teal = New-Object System.Drawing.SolidBrush (C '#5fd3c0')
-  $soft = New-Object System.Drawing.SolidBrush (C '#c4d8d4')
-  $brandFont = New-Object System.Drawing.Font 'Segoe UI', 46, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+  $white = New-Object System.Drawing.SolidBrush (C '#f3ede1')
+  $teal = New-Object System.Drawing.SolidBrush (C '#ff8a66')
+  $soft = New-Object System.Drawing.SolidBrush (C '#d9cfbb')
+  $brandFont = New-Object System.Drawing.Font 'Rockwell Extra Bold', 46, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
   $g.DrawString('QR', $brandFont, $white, 236, 110)
   $qrW = $g.MeasureString('QR', $brandFont).Width
   $g.DrawString('aft', $brandFont, $teal, 236 + $qrW - 14, 110)
-  $titleFont = New-Object System.Drawing.Font 'Segoe UI', 72, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
-  $subFont = New-Object System.Drawing.Font 'Segoe UI', 38, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
-  $smallFont = New-Object System.Drawing.Font 'Segoe UI', 30, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+  $titleFont = New-Object System.Drawing.Font 'Rockwell Extra Bold', 68, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+  $subFont = New-Object System.Drawing.Font 'Courier New', 36, ([System.Drawing.FontStyle]::Regular), ([System.Drawing.GraphicsUnit]::Pixel)
+  $smallFont = New-Object System.Drawing.Font 'Courier New', 28, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
   $g.DrawString($p[1], $titleFont, $white, (New-Object System.Drawing.RectangleF 76, 262, 1080, 190))
   $g.DrawString($p[2], $subFont, $soft, 80, 448)
   $pill = RoundRect 80 520 720 60 30
-  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#0b6157')), $pill)
+  $g.FillPath((New-Object System.Drawing.SolidBrush (C '#b8361a')), $pill)
   $dot = [string][char]0x00B7
   $g.DrawString("Free  $dot  No sign-up  $dot  Never expires", $smallFont, $white, 106, 531)
   $bmp.Save((Join-Path $og "$($p[0]).png"), [System.Drawing.Imaging.ImageFormat]::Png)

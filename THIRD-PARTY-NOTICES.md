@@ -27,10 +27,18 @@ independent decoder. That is part of the user's browser, not shipped by QRaft.
 
 Vite (MIT), vite-plugin-pwa (MIT) and Vitest (MIT) are used to build and test the app.
 
-## Fonts
+## Fonts (self-hosted in `public/fonts/`, served with the app, never fetched from a font CDN)
 
-QRaft does not bundle or download any font files. It uses the fonts installed on the viewer's device via system font
-stacks (`system-ui`, Segoe UI, Roboto, Helvetica Neue, Arial).
+Latin subsets in WOFF2, taken from the Fontsource 5.3.1 packages (`@fontsource/ultra`, `@fontsource/courier-prime`).
+
+| File | Family | License | Copyright | SHA-256 |
+| --- | --- | --- | --- | --- |
+| `ultra-latin-400-normal.woff2` | Ultra (headings) | Apache License 2.0 | Copyright Astigmatic (AOETI) | `bb83a02686be778d70d1d481cb9de2b7c33dd14b74cb8d9bcee94a88188dea02` |
+| `courier-prime-latin-400-normal.woff2` | Courier Prime (interface text) | SIL Open Font License 1.1 | Copyright 2015 The Courier Prime Project Authors | `f09844e1f4fe9e67df2cc77474519e68756d559b4648278b9dd4f03c8ac9c31f` |
+| `courier-prime-latin-700-normal.woff2` | Courier Prime Bold | SIL Open Font License 1.1 | Copyright 2015 The Courier Prime Project Authors | `5c7ae1cc9aae183453565c836b74a1b988f5f2e52b65098decb909b3930957ec` |
+
+License texts: <https://www.apache.org/licenses/LICENSE-2.0> and <https://openfontlicense.org/open-font-license-official-text/>.
+The fonts are used unmodified. The Open Graph images are drawn with fonts installed on the build machine and contain no font data.
 
 ## Trademarks
 

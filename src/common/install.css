@@ -12,12 +12,12 @@
 .pwa-install-btn[hidden] { display: none; }
 .pwa-install-help {
   position: absolute; z-index: 1000; right: 12px; margin-top: 8px; max-width: 280px;
-  padding: 12px 14px; border-radius: 12px;
-  background: #fff; color: #1a1a1a; border: 1px solid #d0d0d0; box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+  padding: 12px 14px; border-radius: var(--radius, 4px);
+  background: var(--surface, Canvas); color: var(--ink, CanvasText); border: 1px solid var(--rule, GrayText); box-shadow: var(--lift, 0 10px 30px rgb(0 0 0 / 20%));
   font-size: .9rem; line-height: 1.4;
 }
 .pwa-install-help p { margin: 0 0 8px; }
-.pwa-install-close { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid #888; background: #f4f4f4; color: #1a1a1a; cursor: pointer; }
+.pwa-install-close { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1.5px solid var(--control, GrayText); background: var(--sheet, Canvas); color: var(--ink, CanvasText); min-height: 44px; cursor: pointer; }
 .pwa-install-help[hidden] { display: none; }
 @media (max-width: 480px) { .pwa-install-btn { padding: 6px 10px; } .pwa-install-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
 @media print { .pwa-install-btn, .pwa-install-help { display: none !important; } }

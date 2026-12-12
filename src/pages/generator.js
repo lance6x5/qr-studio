@@ -24,7 +24,11 @@ const empty = $('preview-empty');
 const status = $('verify-status');
 const meta = $('out-meta');
 const payloadEl = $('payload-text');
-const btn = { png: $('dl-png'), svg: $('dl-svg'), print: $('dl-print'), save: $('save-btn') };
+const sheet = $('sheet');
+const btn = { png: $('dl-png'), svg: $('dl-svg'), print: $('dl-print'), copy: $('copy-png'), save: $('save-btn') };
+const canCopyImage = typeof window.ClipboardItem === 'function' && Boolean(navigator.clipboard?.write);
+btn.copy.hidden = !canCopyImage;
+const motionOk = () => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 const touched = new Set();
 let current = null; // last verified result for the current inputs
@@ -75,13 +79,26 @@ function setDownloads(enabled, svgEnabled = enabled) {
   btn.png.disabled = !enabled;
   btn.svg.disabled = !svgEnabled;
   btn.print.disabled = !svgEnabled;
+  btn.copy.disabled = !enabled;
   btn.save.disabled = !enabled;
 }
 
 function setStatus(state, text) {
   status.dataset.state = state;
   status.textContent = text;
+  sheet.dataset.proof = state;
 }
+
+/** The sheet dips under the platen for a moment: the visible half of "pull a print". */
+function pullPrint() {
+  if (!motionOk()) return;
+  sheet.classList.remove('pulling');
+  void sheet.offsetWidth; // restart the animation on repeat clicks
+  sheet.classList.add('pulling');
+}
+sheet.addEventListener('animationend', (e) => {
+  if (e.animationName === 'pull') sheet.classList.remove('pulling');
+});
 
 function clearPreview() {
   preview.hidden = true;
@@ -131,7 +148,10 @@ async function update() {
 
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = URL.createObjectURL(new Blob([out.svg], { type: 'image/svg+xml' }));
+  const firstImpression = preview.hidden;
   preview.src = previewUrl;
+  preview.classList.toggle('inking', firstImpression && motionOk());
+  $('dl-print-size').textContent = `${style.printMm} mm wide`;
   preview.alt = `${type.name} QR code preview${out.verdict.ok ? ', verified' : ', does not scan yet'}`;
   preview.hidden = false;
   empty.hidden = true;
@@ -160,15 +180,39 @@ function baseName() {
 
 btn.png.addEventListener('click', async () => {
   if (!current?.verdict.ok) return;
+  pullPrint();
   downloadBlob(await canvasToBlob(current.canvas), `${baseName()}.png`);
 });
 btn.svg.addEventListener('click', () => {
   if (!current?.verdict.ok || current.svgOk === false) return;
+  pullPrint();
   downloadBlob(new Blob([current.svg], { type: 'image/svg+xml' }), `${baseName()}.svg`);
 });
 btn.print.addEventListener('click', () => {
   if (!current?.verdict.ok || current.svgOk === false) return;
+  pullPrint();
   downloadBlob(new Blob([current.printSvg], { type: 'image/svg+xml' }), `${baseName()}-${current.style.printMm}mm.svg`);
+});
+// Copy the verified PNG to the clipboard, ready to paste into a document or chat.
+btn.copy.addEventListener('click', async () => {
+  if (!current?.verdict.ok || !canCopyImage) return;
+  try {
+    const blob = await canvasToBlob(current.canvas);
+    await navigator.clipboard.write([new window.ClipboardItem({ 'image/png': blob })]);
+    pullPrint();
+    toast('Copied the verified PNG. Paste it into a document or message.');
+  } catch {
+    toast('This browser would not copy the image. Use Download PNG instead.');
+  }
+});
+
+/* ---------------- first run: fill in a working example ---------------- */
+$('try-example').addEventListener('click', () => {
+  writeFields(type.sample || {});
+  for (const f of type.fields) touched.add(f.id);
+  schedule(0);
+  const first = type.fields.find((f) => f.kind !== 'checkbox' && f.kind !== 'select');
+  fieldEl(first?.id)?.focus();
 });
 
 btn.save.addEventListener('click', () => {
